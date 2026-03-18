@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Air Quality Monitoring System - Fuzzy Logic</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="header-content">
+                <div class="header-left">
+                    <div class="header-icon">
+                        <svg viewBox="0 0 32 32" width="48" height="48" fill="none" stroke="#22C55E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M8 26S6 15 16 8c8-2 12 4 12 4s-4 6-10 7.5" fill="rgba(34,197,94,0.15)"/>
+                            <path d="M8 26c2-4 6-10 16-15" stroke-width="1"/>
+                            <circle cx="5" cy="6" r="1.2" stroke="none" fill="#22C55E" opacity="0.55"/>
+                            <circle cx="9" cy="4" r="0.8" stroke="none" fill="#F59E0B" opacity="0.45"/>
+                            <circle cx="3" cy="11" r="0.9" stroke="none" fill="#EF4444" opacity="0.4"/>
+                            <circle cx="7" cy="9" r="1.5" stroke="none" fill="#F59E0B" opacity="0.5"/>
+                            <circle cx="12" cy="3" r="0.6" stroke="none" fill="#22C55E" opacity="0.35"/>
+                            <circle cx="26" cy="22" r="1.1" stroke="none" fill="#EF4444" opacity="0.4"/>
+                            <circle cx="28" cy="17" r="0.7" stroke="none" fill="#F59E0B" opacity="0.3"/>
+                            <circle cx="24" cy="25" r="0.9" stroke="none" fill="#22C55E" opacity="0.35"/>
+                        </svg>
+                    </div>
+                    <div class="header-title-group">
+                        <h1>Neuro-Fuzzy Air Quality Monitoring System</h1>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <button class="theme-toggle" id="theme-toggle" title="Toggle Dark/Light Mode">
+                        <i class="bx bxs-sun" id="theme-icon"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid-fuzzy">
+
+            <div class="sensor-card">
+                <div class="card-header">
+                    <h2><i class="fas fa-microchip"></i> ESP32 Station</h2>
+                    <div class="mode-toggle">
+                        <button class="mode-btn active" id="mode-auto">
+                            <i class="fas fa-satellite-dish"></i> AUTO
+                        </button>
+                        <button class="mode-btn" id="mode-manual">
+                            <i class="fas fa-sliders"></i> MANUAL
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    <div class="manual-control-panel" id="manual-control-panel" style="display: none;">
+                        <div class="manual-control-grid">
+                            <div class="slider-control">
+                                <label>
+                                    <i class="fas fa-wind"></i> CO₂
+                                    <span class="slider-value" id="manual-co2-display">1000</span> ppm
+                                </label>
+                                <input type="range" id="manual-co2" min="400" max="20000" step="10" value="1000">
+                                <div class="slider-range">
+                                    <span>400 - </span>
+                                    <input type="number" id="manual-co2-max" min="1000" max="20000" step="1000" value="20000"
+                                           style="width: 70px; text-align: center; font-size: 0.75rem; padding: 2px;"
+                                           title="Max PPM">
+                                    <span id="manual-co2-range-display"></span>
+                                </div>
+                            </div>
+
+                            <div class="slider-control">
+                                <label>
+                                    <i class="fas fa-smog"></i> TVOC
+                                    <span class="slider-value" id="manual-tvoc-display">200</span> ppb
+                                </label>
+                                <input type="range" id="manual-tvoc" min="0" max="5000" step="10" value="200">
+                                <div class="slider-range">
+                                    <span>0 - </span>
+                                    <input type="number" id="manual-tvoc-max" min="500" max="5000" step="500" value="5000"
+                                           style="width: 70px; text-align: center; font-size: 0.75rem; padding: 2px;"
+                                           title="Max PPB">
+                                </div>
+                            </div>
+
+                            <div class="slider-control">
+                                <label>
+                                    <i class="fas fa-temperature-half"></i> Temperature
+                                    <span class="slider-value" id="manual-temp-display">22.0</span> °C
+                                </label>
+                                <input type="range" id="manual-temp" min="5" max="45" step="0.1" value="22">
+                                <div class="slider-range">5 - 45</div>
+                            </div>
+
+                            <div class="slider-control">
+                                <label>
+                                    <i class="fas fa-droplet"></i> Humidity
+                                    <span class="slider-value" id="manual-humidity-display">50</span> %
+                                </label>
+                                <input type="range" id="manual-humidity" min="0" max="100" step="1" value="50">
+                                <div class="slider-range">0 - 100</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Metrics grid -->
+                    <div class="metrics-grid-compact">
+                        <div class="metric-card-small">
+                            <div class="metric-icon-small">
+                                <i class="fas fa-wind"></i>
+                            </div>
+                            <div class="metric-content-inline">
+                                <div class="metric-label">CO₂</div>
+                                <div class="metric-value-inline">
+                                    <span id="co2-value">--</span> <span class="metric-unit-inline">ppm</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="metric-card-small">
+                            <div class="metric-icon-small">
+                                <i class="fas fa-smog"></i>
+                            </div>
+                            <div class="metric-content-inline">
+                                <div class="metric-label">TVOC</div>
+                                <div class="metric-value-inline">
+                                    <span id="tvoc-value">--</span> <span class="metric-unit-inline">ppb</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="metric-card-small">
+                            <div class="metric-icon-small">
+                                <i class="fas fa-temperature-half"></i>
+                            </div>
+                            <div class="metric-content-inline">
+                                <div class="metric-label">Temperature</div>
+                                <div class="metric-value-inline">
+                                    <span id="temp-value">--</span> <span class="metric-unit-inline">°C</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="metric-card-small">
+                            <div class="metric-icon-small">
+                                <i class="fas fa-droplet"></i>
+                            </div>
+                            <div class="metric-content-inline">
+                                <div class="metric-label">Humidity</div>
+                                <div class="metric-value-inline">
+                                    <span id="humidity-value">--</span> <span class="metric-unit-inline">%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fuzzy output -->
+                    <div class="fuzzy-output-banner">
+                        <div class="fuzzy-banner-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="fuzzy-banner-body">
+                            <div class="fuzzy-banner-title">Air Quality</div>
+                            <div class="fuzzy-banner-subtitle">Fuzzy Mamdani</div>
+                        </div>
+                        <div class="fuzzy-banner-score">
+                            <div class="fuzzy-score" id="fuzzy-score">--</div>
+                            <div class="fuzzy-label" id="fuzzy-label">Calculating...</div>
+                        </div>
+                    </div>
+
+                    <!-- ANFIS prediction -->
+                    <div class="anfis-prediction-banner" id="anfis-banner" style="display: none;">
+                        <div class="anfis-row-top">
+                            <div class="anfis-banner-icon">
+                                <i class="fas fa-brain"></i>
+                            </div>
+                            <div class="anfis-banner-body">
+                                <div class="anfis-banner-title">ANFIS Prediction</div>
+                            </div>
+                            <span class="anfis-status" id="anfis-status-badge"></span>
+                        </div>
+                        <div class="anfis-row-bottom">
+                            <div class="anfis-banner-score">
+                                <div class="anfis-score" id="anfis-score">--</div>
+                                <div class="anfis-label" id="anfis-label">Waiting...</div>
+                            </div>
+                            <span class="anfis-samples-badge">
+                                <i class="fas fa-database"></i>
+                                <span id="anfis-samples">-- measurements</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="chart-container" style="display: none;">
+                        <canvas id="chart-2"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2: Fuzzy logic visualization -->
+            <div class="fuzzy-card">
+                <div class="card-header">
+                    <h2><i class="fas fa-project-diagram"></i> Fuzzy System Visualization</h2>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="fuzzy-section">
+                        <h3>Membership Functions</h3>
+                        <div class="membership-grid">
+                            <div class="membership-plot">
+                                <h4>CO₂ (ppm)</h4>
+                                <canvas id="membership-co2"></canvas>
+                                <div class="membership-values" id="membership-co2-values"></div>
+                            </div>
+
+                            <div class="membership-plot">
+                                <h4>TVOC (ppb)</h4>
+                                <canvas id="membership-tvoc"></canvas>
+                                <div class="membership-values" id="membership-tvoc-values"></div>
+                            </div>
+
+                            <div class="membership-plot">
+                                <h4>Temperature (°C)</h4>
+                                <canvas id="membership-temp"></canvas>
+                                <div class="membership-values" id="membership-temp-values"></div>
+                            </div>
+
+                            <div class="membership-plot">
+                                <h4>Humidity (%)</h4>
+                                <canvas id="membership-humidity"></canvas>
+                                <div class="membership-values" id="membership-humidity-values"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Active rules -->
+                    <div class="fuzzy-section">
+                        <h3>Active Rules & Activation Degrees</h3>
+                        <div class="active-rules" id="active-rules">
+                            <div class="no-rules">Waiting for data...</div>
+                        </div>
+                    </div>
+
+                    <!-- Defuzzification -->
+                    <div class="fuzzy-section">
+                        <h3>Defuzzification</h3>
+                        <div class="defuzz-container">
+                            <canvas id="defuzzification-plot"></canvas>
+                            <div class="defuzz-result">
+                                <div class="defuzz-top">
+                                    <span class="defuzz-label">Crisp Output</span>
+                                    <div class="defuzz-score">
+                                        <strong id="defuzz-value">--</strong>
+                                        <span class="defuzz-max">/ 100</span>
+                                    </div>
+                                </div>
+                                <div class="defuzz-bar">
+                                    <div class="defuzz-bar-fill" id="defuzz-bar-fill" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
