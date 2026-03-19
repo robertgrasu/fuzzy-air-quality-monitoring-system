@@ -7,7 +7,7 @@ An IoT indoor air quality monitoring system that combines an ESP32 sensor statio
 - **MCU:** ESP32
 - **Sensors:** SGP30 (eCO2 + TVOC), AHT20 (temperature + humidity), BMP280 (pressure)
 - **Communication:** I2C for sensors, WiFi/MQTT for data transmission
-- **Status LED:** RGB LED for connection state feedback
+- **Status LED:** CJMCU RGB LED module for connection state feedback
 - **Server:** Raspberry Pi 5 running Mosquitto MQTT broker
 
 ![Hardware Assembly](docs/images/ansamblu.jpg)
